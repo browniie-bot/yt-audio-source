@@ -1,4 +1,4 @@
-FROM node:18
+FROM node:20.19
 RUN mkdir -p /usr/src/yt-source-nico-dev/node_modules && chown -R node:node /usr/src/yt-source-nico-dev
 WORKDIR /usr/src/yt-source-nico-dev
 COPY package*.json ./
