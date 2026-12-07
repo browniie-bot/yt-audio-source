@@ -19,7 +19,7 @@ Sentry &&
     dsn: process.env.SENTRY_URL,
     integrations: [
       new Sentry.Integrations.Http({ tracing: true }),
-      new Tracing.Integrations.Express({ app }),
+      new Sentry.Integrations.Express({ app }),
     ],
     tracesSampleRate: 1.0,
   });
