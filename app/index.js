@@ -1,3 +1,11 @@
+const Sentry = process.env.SENTRY_URL ? require('@sentry/node') : null;
+
+Sentry &&
+  Sentry.init({
+    dsn: process.env.SENTRY_URL,
+    tracesSampleRate: 1.0,
+  });
+
 const ytdl = require('ytdl-core');
 
 const express = require('express');
@@ -7,27 +15,12 @@ const request = require('request');
 const favicon = require('serve-favicon');
 const path = require('path');
 
-const Sentry = process.env.SENTRY_URL ? require('@sentry/node') : null;
-const Tracing = require('@sentry/tracing');
-
 const PORT = process.env.PORT || 2005;
 
 let app = express();
 
-Sentry &&
-  Sentry.init({
-    dsn: process.env.SENTRY_URL,
-    integrations: [
-      new Sentry.Integrations.Http({ tracing: true }),
-      new Tracing.Integrations.Express({ app }),
-    ],
-    tracesSampleRate: 1.0,
-  });
-
 app.use(cors());
 app.use(bodyParser.json());
-Sentry && app.use(Sentry.Handlers.requestHandler());
-Sentry && app.use(Sentry.Handlers.tracingHandler());
 app.use(favicon(path.join(__dirname, 'assets', 'favicon.ico')));
 
 app.get('/ping/', (req, res) => {
@@ -86,6 +79,6 @@ app.all('*', (req, res, next) =>
   })
 );
 
-Sentry && app.use(Sentry.Handlers.errorHandler());
+Sentry && Sentry.setupExpressErrorHandler(app);
 
 app.listen(PORT, () => console.log(`APP listening to ${PORT}!`));
